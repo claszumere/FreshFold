@@ -1,0 +1,508 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Bookings - FreshFold{% endblock %}
+
+{% block body %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="page-title flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-laundry-primary to-laundry-secondary rounded-xl flex items-center justify-center shadow-lg shadow-laundry-primary/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                Bookings
+            </h1>
+            <p class="page-subtitle mt-1">Manage all laundry bookings and orders</p>
+        </div>
+        <a href="{{ path('booking_new') }}" class="btn-primary btn-lg shadow-lg shadow-laundry-primary/20 hover:shadow-laundry-primary/30 transition-shadow">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            New Booking
+        </a>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Total Bookings -->
+        <div class="card-hover p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Total Bookings</p>
+                    <p class="text-2xl font-bold text-slate-800 mt-1">{{ bookings|length }}</p>
+                </div>
+                <div class="w-12 h-12 bg-gradient-to-br from-laundry-primary to-laundry-secondary rounded-xl flex items-center justify-center shadow-lg shadow-laundry-primary/20">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending -->
+        <div class="card-hover p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Pending</p>
+                    <p class="text-2xl font-bold text-amber-600 mt-1">{{ bookings|filter(b => b.status == 'pending')|length }}</p>
+                </div>
+                <div class="w-12 h-12 bg-gradient-to-br from-amber-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Processing -->
+        <div class="card-hover p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Processing</p>
+                    <p class="text-2xl font-bold text-blue-600 mt-1">{{ bookings|filter(b => b.status == 'processing')|length }}</p>
+                </div>
+                <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed -->
+        <div class="card-hover p-5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm font-medium text-slate-500">Completed</p>
+                    <p class="text-2xl font-bold text-freshfold-600 mt-1">{{ bookings|filter(b => b.status == 'completed')|length }}</p>
+                </div>
+                <div class="w-12 h-12 bg-gradient-to-br from-freshfold-400 to-freshfold-600 rounded-xl flex items-center justify-center shadow-lg shadow-freshfold-500/20">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="card">
+        <div class="border-b border-slate-200">
+            <div class="flex items-center gap-1 px-4 overflow-x-auto no-scrollbar">
+                <button type="button" class="filter-tab active px-4 py-3 text-sm font-medium text-laundry-primary border-b-2 border-laundry-primary transition-colors" data-filter="all">
+                    All Bookings
+                </button>
+                <button type="button" class="filter-tab px-4 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition-colors" data-filter="pending">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-amber-500 rounded-full"></span>
+                        Pending
+                    </span>
+                </button>
+                <button type="button" class="filter-tab px-4 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition-colors" data-filter="processing">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                        Processing
+                    </span>
+                </button>
+                <button type="button" class="filter-tab px-4 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition-colors" data-filter="ready">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-purple-500 rounded-full"></span>
+                        Ready
+                    </span>
+                </button>
+                <button type="button" class="filter-tab px-4 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition-colors" data-filter="completed">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-freshfold-500 rounded-full"></span>
+                        Completed
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+            <table id="bookingsTable" class="w-full">
+                <thead>
+                    <tr class="bg-slate-50/50">
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                            <div class="flex items-center gap-2">
+                                <span>Booking</span>
+                            </div>
+                        </th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Customer</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Service</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Details</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Pickup Date</th>
+                        {% if is_granted('ROLE_ADMIN') %}
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Created By</th>
+                        {% endif %}
+                        <th class="px-6 py-4 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for booking in bookings %}
+                    <tr class="hover:bg-slate-50/50 transition-colors group" data-status="{{ booking.status }}">
+                        <!-- Booking ID & Date -->
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-gradient-to-br from-laundry-primary/10 to-freshfold-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-laundry-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800">#{{ booking.id }}</p>
+                                    <p class="text-xs text-slate-400">{{ booking.createdAt|date('M d, Y') }}</p>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Customer -->
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 bg-gradient-to-br from-laundry-primary to-freshfold-500 rounded-full flex items-center justify-center text-white font-semibold text-sm shadow-md">
+                                    {{ booking.customerName|slice(0, 1)|upper }}
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-slate-700">{{ booking.customerName }}</p>
+                                    <p class="text-xs text-slate-400 flex items-center gap-1">
+                                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                                        </svg>
+                                        {{ booking.customerPhone }}
+                                    </p>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Service -->
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-laundry-primary/10 text-laundry-primary">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                                </svg>
+                                {{ booking.serviceTypeLabel }}
+                            </span>
+                        </td>
+
+                        <!-- Details (Weight & Price) -->
+                        <td class="px-6 py-4">
+                            <div class="space-y-1">
+                                <p class="text-sm text-slate-600 flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"></path>
+                                    </svg>
+                                    {{ booking.weight }} kg
+                                </p>
+                                <p class="text-sm font-semibold text-freshfold-600 flex items-center gap-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                    ₱{{ booking.totalPrice|number_format(2) }}
+                                </p>
+                            </div>
+                        </td>
+
+                        <!-- Status -->
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold
+                                {% if booking.status == 'pending' %}
+                                    bg-amber-100 text-amber-700
+                                {% elseif booking.status == 'processing' %}
+                                    bg-blue-100 text-blue-700
+                                {% elseif booking.status == 'ready' %}
+                                    bg-purple-100 text-purple-700
+                                {% elseif booking.status == 'completed' %}
+                                    bg-freshfold-100 text-freshfold-700
+                                {% elseif booking.status == 'cancelled' %}
+                                    bg-red-100 text-red-700
+                                {% else %}
+                                    bg-slate-100 text-slate-700
+                                {% endif %}
+                            ">
+                                <span class="w-1.5 h-1.5 rounded-full
+                                    {% if booking.status == 'pending' %}bg-amber-500
+                                    {% elseif booking.status == 'processing' %}bg-blue-500
+                                    {% elseif booking.status == 'ready' %}bg-purple-500
+                                    {% elseif booking.status == 'completed' %}bg-freshfold-500
+                                    {% elseif booking.status == 'cancelled' %}bg-red-500
+                                    {% else %}bg-slate-500{% endif %}
+                                "></span>
+                                {{ booking.status|capitalize }}
+                            </span>
+                        </td>
+
+                        <!-- Pickup Date -->
+                        <td class="px-6 py-4">
+                            {% if booking.pickupDate %}
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-sm font-medium text-slate-700">{{ booking.pickupDate|date('M d, Y') }}</p>
+                                        <p class="text-xs text-slate-400">{{ booking.pickupDate|date('h:i A') }}</p>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <span class="text-sm text-slate-400 italic">Not scheduled</span>
+                            {% endif %}
+                        </td>
+
+                        {% if is_granted('ROLE_ADMIN') %}
+                        <!-- Created By -->
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 bg-gradient-to-br from-slate-400 to-slate-600 rounded-full flex items-center justify-center text-white text-xs font-medium">
+                                    {{ booking.createdBy.name|slice(0, 1)|upper }}
+                                </div>
+                                <span class="text-sm text-slate-600">{{ booking.createdBy.name }}</span>
+                            </div>
+                        </td>
+                        {% endif %}
+
+                        <!-- Actions -->
+                        <td class="px-6 py-4">
+                            <div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <a href="{{ path('booking_edit', {id: booking.id}) }}" 
+                                   class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-laundry-primary/10 text-laundry-primary hover:bg-laundry-primary hover:text-white transition-all duration-200"
+                                   title="Edit Booking">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                </a>
+                                <form method="post" action="{{ path('booking_delete', {id: booking.id}) }}" class="inline delete-form">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ booking.id) }}">
+                                    <button type="submit" 
+                                            class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-all duration-200"
+                                            title="Delete Booking">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="{% if is_granted('ROLE_ADMIN') %}8{% else %}7{% endif %}" class="px-6 py-12 text-center">
+                            <div class="flex flex-col items-center justify-center">
+                                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
+                                    <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                    </svg>
+                                </div>
+                                <p class="text-slate-500 font-medium">No bookings found</p>
+                                <p class="text-sm text-slate-400 mt-1">Create your first booking to get started</p>
+                                <a href="{{ path('booking_new') }}" class="btn-primary mt-4">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                    </svg>
+                                    Create Booking
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="modal-backdrop">
+    <div class="modal-content max-w-md">
+        <div class="modal-header">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center">
+                    <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-800">Delete Booking</h3>
+                    <p class="text-sm text-slate-500">This action cannot be undone</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeDeleteModal()" class="p-2 hover:bg-slate-100 rounded-lg transition-colors">
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p class="text-slate-600">Are you sure you want to delete this booking? All associated data will be permanently removed from our servers.</p>
+        </div>
+        <div class="modal-footer">
+            <button type="button" onclick="closeDeleteModal()" class="btn-secondary">Cancel</button>
+            <button type="button" id="confirmDelete" class="btn-danger">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+                Delete Booking
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    let currentForm = null;
+
+    $(document).ready(function() {
+        // Initialize DataTable
+        const table = $('#bookingsTable').DataTable({
+            pageLength: 10,
+            lengthMenu: [[5, 10, 25, 50, -1], [5, 10, 25, 50, "All"]],
+            order: [[0, 'desc']],
+            columnDefs: [
+                { orderable: false, targets: -1 },
+                { className: "align-middle", targets: "_all" }
+            ],
+            language: {
+                search: "",
+                searchPlaceholder: "Search bookings...",
+                lengthMenu: "Show _MENU_",
+                info: "Showing _START_ to _END_ of _TOTAL_ bookings",
+                infoEmpty: "No bookings available",
+                infoFiltered: "(filtered from _MAX_ total)",
+                paginate: {
+                    first: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path></svg>',
+                    last: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>',
+                    next: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>',
+                    previous: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>'
+                },
+                emptyTable: "No bookings found"
+            },
+            dom: '<"flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4"<"flex items-center gap-2"l><"flex-1 max-w-xs"f>>rtip',
+            drawCallback: function() {
+                // Re-style pagination buttons
+                $('.dataTables_paginate .paginate_button').addClass('!px-3 !py-2');
+            }
+        });
+
+        // Filter tabs functionality
+        $('.filter-tab').on('click', function() {
+            const filter = $(this).data('filter');
+            
+            // Update active state
+            $('.filter-tab').removeClass('active text-laundry-primary border-laundry-primary')
+                           .addClass('text-slate-500 border-transparent');
+            $(this).addClass('active text-laundry-primary border-laundry-primary')
+                   .removeClass('text-slate-500 border-transparent');
+            
+            // Apply filter
+            if (filter === 'all') {
+                table.column(4).search('').draw();
+            } else {
+                table.column(4).search(filter).draw();
+            }
+        });
+
+        // Delete form handling
+        $('.delete-form').on('submit', function(e) {
+            e.preventDefault();
+            currentForm = this;
+            openDeleteModal();
+        });
+
+        // Confirm delete
+        $('#confirmDelete').on('click', function() {
+            if (currentForm) {
+                currentForm.submit();
+            }
+        });
+    });
+
+    function openDeleteModal() {
+        const modal = document.getElementById('deleteModal');
+        modal.classList.remove('invisible', 'opacity-0');
+        modal.classList.add('visible', 'opacity-100');
+        modal.querySelector('.modal-content').classList.remove('scale-95');
+        modal.querySelector('.modal-content').classList.add('scale-100');
+    }
+
+    function closeDeleteModal() {
+        const modal = document.getElementById('deleteModal');
+        modal.classList.add('opacity-0');
+        modal.querySelector('.modal-content').classList.add('scale-95');
+        modal.querySelector('.modal-content').classList.remove('scale-100');
+        setTimeout(() => {
+            modal.classList.add('invisible');
+            modal.classList.remove('visible', 'opacity-100');
+        }, 200);
+        currentForm = null;
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('deleteModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeDeleteModal();
+        }
+    });
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeDeleteModal();
+        }
+    });
+</script>
+
+<style>
+    /* DataTables Custom Overrides */
+    .dataTables_wrapper .dataTables_filter input {
+        @apply form-input !ml-0 w-full;
+    }
+    
+    .dataTables_wrapper .dataTables_length select {
+        @apply form-select pr-10;
+    }
+    
+    .dataTables_wrapper .dataTables_info {
+        @apply text-sm text-slate-500 pt-4;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate {
+        @apply pt-4 flex items-center justify-end gap-1;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        @apply inline-flex items-center justify-center min-w-[36px] h-9 px-3 text-sm font-medium rounded-lg border border-slate-200 bg-white text-slate-600 transition-all duration-200 cursor-pointer;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.disabled):not(.current) {
+        @apply border-laundry-primary text-laundry-primary bg-laundry-primary/5;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+        @apply bg-gradient-to-r from-laundry-primary to-freshfold-500 text-white border-transparent shadow-md shadow-laundry-primary/20;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+        @apply opacity-50 cursor-not-allowed;
+    }
+    
+    #bookingsTable_wrapper .dataTables_filter {
+        @apply w-full sm:w-auto;
+    }
+    
+    #bookingsTable_wrapper .dataTables_filter label {
+        @apply w-full flex items-center;
+    }
+
+    /* Filter tab active state */
+    .filter-tab.active {
+        @apply text-laundry-primary border-laundry-primary;
+    }
+</style>
+{% endblock %}

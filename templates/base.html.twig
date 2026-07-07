@@ -1,17 +1,528 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FreshFold - Professional Laundry Booking System">
+    <title>{% block title %}FreshFold{% endblock %}</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧺</text></svg>">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- TailwindCSS CDN (for development - replace with compiled CSS in production) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'freshfold': {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        'laundry': {
+                            'primary': '#0ea5e9',
+                            'secondary': '#06b6d4',
+                            'accent': '#8b5cf6',
+                            'light': '#f0f9ff',
+                            'dark': '#0c4a6e',
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                        'display': ['Poppins', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    
+    <!-- Heroicons (optional - for icons) -->
+    <script src="https://unpkg.com/@heroicons/vue@2.0.18/dist/cjs/index.cjs" defer></script>
+    
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-    </head>
-    <body>
+        /* DataTables Custom Styling */
+        .dataTables_wrapper {
+            padding: 1rem 0;
+        }
+        .dataTables_wrapper .dataTables_filter input {
+            padding: 0.625rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            margin-left: 0.5rem;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .dataTables_wrapper .dataTables_filter input:focus {
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+        .dataTables_wrapper .dataTables_length select {
+            padding: 0.625rem 2.5rem 0.625rem 1rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            background-color: white;
+            cursor: pointer;
+        }
+        .dataTables_wrapper .dataTables_paginate {
+            margin-top: 1rem;
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            padding: 0.5rem 1rem;
+            margin: 0 0.125rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e2e8f0 !important;
+            background: white !important;
+            color: #64748b !important;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: linear-gradient(135deg, #0ea5e9 0%, #22c55e 100%) !important;
+            color: white !important;
+            border: none !important;
+            font-weight: 500;
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.current) {
+            background: #f8fafc !important;
+            color: #0ea5e9 !important;
+            border-color: #0ea5e9 !important;
+        }
+        .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .dataTables_wrapper .dataTables_info {
+            color: #64748b;
+            font-size: 0.875rem;
+            padding-top: 1rem;
+        }
+        table.dataTable {
+            border-collapse: collapse !important;
+            border-radius: 0.75rem;
+            overflow: hidden;
+        }
+        table.dataTable thead th {
+            background: #f8fafc;
+            border-bottom: 2px solid #e2e8f0 !important;
+            color: #475569;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            padding: 1rem 1.5rem !important;
+        }
+        table.dataTable tbody td {
+            padding: 1rem 1.5rem !important;
+            border-bottom: 1px solid #f1f5f9 !important;
+            vertical-align: middle;
+        }
+        table.dataTable tbody tr:hover {
+            background-color: #f8fafc !important;
+        }
+
+        /* Mobile menu animation */
+        .mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .mobile-menu.open {
+            max-height: 500px;
+        }
+
+        /* Dropdown animation */
+        .dropdown-enter {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        .dropdown-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.2s ease-out;
+        }
+
+        /* Flash message animation */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-1rem);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .flash-message {
+            animation: slideIn 0.3s ease-out;
+        }
+    </style>
+    
+    {% block stylesheets %}{% endblock %}
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-slate-100 min-h-screen font-sans antialiased text-gray-700">
+    
+    {% if app.user %}
+    <!-- Navigation -->
+    <nav class="bg-white/80 backdrop-blur-lg border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <a href="{{ path('app_home') }}" class="flex items-center gap-2 group">
+                    <div class="w-10 h-10 bg-gradient-to-br from-laundry-primary to-freshfold-500 rounded-xl flex items-center justify-center shadow-lg shadow-laundry-primary/20 group-hover:shadow-laundry-primary/40 transition-shadow">
+                        <span class="text-xl">🧺</span>
+                    </div>
+                    <span class="text-xl font-display font-bold bg-gradient-to-r from-laundry-primary to-freshfold-500 bg-clip-text text-transparent">
+                        FreshFold
+                    </span>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center gap-1">
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('admin_dashboard') }}" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all duration-200 {% if app.request.get('_route') == 'admin_dashboard' %}text-laundry-primary bg-laundry-primary/10{% endif %}">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                                </svg>
+                                Dashboard
+                            </span>
+                        </a>
+                        <a href="{{ path('admin_users') }}" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all duration-200 {% if 'admin_users' in app.request.get('_route') %}text-laundry-primary bg-laundry-primary/10{% endif %}">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                                </svg>
+                                Users
+                            </span>
+                        </a>
+                        <a href="{{ path('admin_logs') }}" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all duration-200 {% if app.request.get('_route') == 'admin_logs' %}text-laundry-primary bg-laundry-primary/10{% endif %}">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                                Logs
+                            </span>
+                        </a>
+                        <a href="{{ path('booking_index') }}" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all duration-200 {% if 'booking' in app.request.get('_route') %}text-laundry-primary bg-laundry-primary/10{% endif %}">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                Bookings
+                            </span>
+                        </a>
+                    {% elseif is_granted('ROLE_STAFF') %}
+                        <a href="{{ path('staff_dashboard') }}" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all duration-200 {% if app.request.get('_route') == 'staff_dashboard' %}text-laundry-primary bg-laundry-primary/10{% endif %}">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                                </svg>
+                                Dashboard
+                            </span>
+                        </a>
+                        <a href="{{ path('booking_index') }}" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all duration-200 {% if 'booking' in app.request.get('_route') %}text-laundry-primary bg-laundry-primary/10{% endif %}">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                Bookings
+                            </span>
+                        </a>
+                    {% elseif is_granted('ROLE_CUSTOMER') %}
+                        <a href="{{ path('customer_dashboard') }}" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all duration-200 {% if app.request.get('_route') == 'customer_dashboard' %}text-laundry-primary bg-laundry-primary/10{% endif %}">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path>
+                                </svg>
+                                Dashboard
+                            </span>
+                        </a>
+                        <a href="{{ path('customer_bookings') }}" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all duration-200 {% if app.request.get('_route') == 'customer_bookings' %}text-laundry-primary bg-laundry-primary/10{% endif %}">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                </svg>
+                                My Bookings
+                            </span>
+                        </a>
+                        <a href="{{ path('customer_book') }}" class="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-laundry-primary to-freshfold-500 hover:from-laundry-dark hover:to-freshfold-600 rounded-lg transition-all duration-200 shadow-md shadow-laundry-primary/20 hover:shadow-lg hover:shadow-laundry-primary/30">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                                Book Now
+                            </span>
+                        </a>
+                        <a href="{{ path('customer_info') }}" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all duration-200 {% if 'customer_info' in app.request.get('_route') %}text-laundry-primary bg-laundry-primary/10{% endif %}">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                                My Info
+                            </span>
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- User Menu -->
+                <div class="hidden md:flex items-center gap-3">
+                    <!-- Profile Dropdown -->
+                    <div class="relative" x-data="{ open: false }">
+                        <button onclick="toggleDropdown()" class="flex items-center gap-3 pl-3 pr-4 py-2 rounded-xl hover:bg-slate-100 transition-all duration-200" id="userMenuBtn">
+                            <div class="w-9 h-9 bg-gradient-to-br from-laundry-primary to-freshfold-500 rounded-full flex items-center justify-center text-white font-semibold text-sm shadow-md">
+                                {{ app.user.name|slice(0, 1)|upper }}
+                            </div>
+                            <div class="text-left">
+                                <div class="text-sm font-semibold text-slate-700">{{ app.user.name }}</div>
+                                <div class="text-xs text-slate-400">
+                                    {% if is_granted('ROLE_ADMIN') %}Administrator{% elseif is_granted('ROLE_STAFF') %}Staff{% else %}Customer{% endif %}
+                                </div>
+                            </div>
+                            <svg class="w-4 h-4 text-slate-400 transition-transform duration-200" id="dropdownArrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+
+                        <!-- Dropdown Menu -->
+                        <div id="userDropdown" class="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-xl border border-slate-100 py-2 hidden opacity-0 transform scale-95 transition-all duration-200 z-50">
+                            <div class="px-4 py-3 border-b border-slate-100">
+                                <p class="text-sm font-medium text-slate-700">{{ app.user.email }}</p>
+                                <p class="text-xs text-slate-400 mt-0.5">
+                                    {% if is_granted('ROLE_ADMIN') %}Admin Account{% elseif is_granted('ROLE_STAFF') %}Staff Account{% else %}Customer Account{% endif %}
+                                </p>
+                            </div>
+                            <a href="{{ path('profile_index') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-laundry-primary transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                                My Profile
+                            </a>
+                            <a href="{{ path('profile_change_password') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-slate-600 hover:bg-slate-50 hover:text-laundry-primary transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                                </svg>
+                                Change Password
+                            </a>
+                            <div class="border-t border-slate-100 mt-2 pt-2">
+                                <a href="{{ path('app_logout') }}" class="flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 transition-colors">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                                    </svg>
+                                    Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors" id="mobileMenuBtn">
+                    <svg class="w-6 h-6" id="menuIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                    <svg class="w-6 h-6 hidden" id="closeIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Mobile Navigation -->
+            <div id="mobileMenu" class="mobile-menu md:hidden border-t border-slate-100">
+                <div class="py-4 space-y-1">
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <a href="{{ path('admin_dashboard') }}" class="block px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all">Dashboard</a>
+                        <a href="{{ path('admin_users') }}" class="block px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all">Users</a>
+                        <a href="{{ path('admin_logs') }}" class="block px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all">Logs</a>
+                        <a href="{{ path('booking_index') }}" class="block px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all">Bookings</a>
+                    {% elseif is_granted('ROLE_STAFF') %}
+                        <a href="{{ path('staff_dashboard') }}" class="block px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all">Dashboard</a>
+                        <a href="{{ path('booking_index') }}" class="block px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all">Bookings</a>
+                    {% elseif is_granted('ROLE_CUSTOMER') %}
+                        <a href="{{ path('customer_dashboard') }}" class="block px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all">Dashboard</a>
+                        <a href="{{ path('customer_bookings') }}" class="block px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all">My Bookings</a>
+                        <a href="{{ path('customer_book') }}" class="block px-4 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-laundry-primary to-freshfold-500 rounded-lg transition-all text-center">Book Now</a>
+                        <a href="{{ path('customer_info') }}" class="block px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all">My Info</a>
+                    {% endif %}
+                    
+                    <div class="border-t border-slate-100 mt-3 pt-3">
+                        <a href="{{ path('profile_index') }}" class="block px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-laundry-primary hover:bg-laundry-primary/5 rounded-lg transition-all">Profile</a>
+                        <a href="{{ path('app_logout') }}" class="block px-4 py-2.5 text-sm font-medium text-red-500 hover:bg-red-50 rounded-lg transition-all">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Flash Messages -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="flash-message mb-4 p-4 rounded-xl flex items-center gap-3 shadow-sm
+                    {% if type == 'success' %}
+                        bg-freshfold-50 text-freshfold-700 border border-freshfold-200
+                    {% elseif type == 'error' or type == 'danger' %}
+                        bg-red-50 text-red-700 border border-red-200
+                    {% elseif type == 'warning' %}
+                        bg-amber-50 text-amber-700 border border-amber-200
+                    {% else %}
+                        bg-sky-50 text-sky-700 border border-sky-200
+                    {% endif %}
+                ">
+                    {% if type == 'success' %}
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    {% elseif type == 'error' or type == 'danger' %}
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    {% elseif type == 'warning' %}
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                        </svg>
+                    {% else %}
+                        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    {% endif %}
+                    <span class="text-sm font-medium">{{ message }}</span>
+                    <button onclick="this.parentElement.remove()" class="ml-auto p-1 rounded-lg hover:bg-black/5 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {% block body %}{% endblock %}
-    </body>
+    </main>
+
+    <!-- Footer -->
+    {% if app.user %}
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-gradient-to-br from-laundry-primary to-freshfold-500 rounded-lg flex items-center justify-center">
+                        <span class="text-sm">🧺</span>
+                    </div>
+                    <span class="text-sm font-semibold text-slate-600">FreshFold</span>
+                </div>
+                <p class="text-sm text-slate-400">
+                    © {{ "now"|date("Y") }} FreshFold Laundry Services. All rights reserved.
+                </p>
+            </div>
+        </div>
+    </footer>
+    {% endif %}
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        // Toggle Dropdown
+        function toggleDropdown() {
+            const dropdown = document.getElementById('userDropdown');
+            const arrow = document.getElementById('dropdownArrow');
+            
+            dropdown.classList.toggle('hidden');
+            
+            if (!dropdown.classList.contains('hidden')) {
+                setTimeout(() => {
+                    dropdown.classList.remove('opacity-0', 'scale-95');
+                    dropdown.classList.add('opacity-100', 'scale-100');
+                }, 10);
+                arrow.classList.add('rotate-180');
+            } else {
+                dropdown.classList.remove('opacity-100', 'scale-100');
+                dropdown.classList.add('opacity-0', 'scale-95');
+                arrow.classList.remove('rotate-180');
+            }
+        }
+
+        // Toggle Mobile Menu
+        function toggleMobileMenu() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            const menuIcon = document.getElementById('menuIcon');
+            const closeIcon = document.getElementById('closeIcon');
+            
+            mobileMenu.classList.toggle('open');
+            menuIcon.classList.toggle('hidden');
+            closeIcon.classList.toggle('hidden');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('userDropdown');
+            const button = document.getElementById('userMenuBtn');
+            
+            if (dropdown && button && !button.contains(event.target) && !dropdown.contains(event.target)) {
+                dropdown.classList.add('hidden', 'opacity-0', 'scale-95');
+                dropdown.classList.remove('opacity-100', 'scale-100');
+                document.getElementById('dropdownArrow').classList.remove('rotate-180');
+            }
+        });
+
+        // Auto-hide flash messages after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            const flashMessages = document.querySelectorAll('.flash-message');
+            flashMessages.forEach(function(message) {
+                setTimeout(function() {
+                    message.style.opacity = '0';
+                    message.style.transform = 'translateY(-1rem)';
+                    message.style.transition = 'all 0.3s ease-out';
+                    setTimeout(function() {
+                        message.remove();
+                    }, 300);
+                }, 5000);
+            });
+        });
+    </script>
+
+    {% block javascripts %}{% endblock %}
+</body>
 </html>

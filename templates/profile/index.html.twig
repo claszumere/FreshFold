@@ -1,0 +1,393 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Profile - FreshFold{% endblock %}
+
+{% block body %}
+<div class="max-w-5xl mx-auto">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1 class="page-title flex items-center gap-3">
+            <div class="w-10 h-10 bg-gradient-to-br from-laundry-primary to-freshfold-500 rounded-xl flex items-center justify-center shadow-lg shadow-laundry-primary/20">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+            </div>
+            My Profile
+        </h1>
+        <p class="page-subtitle mt-1">View and manage your account information</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Profile Card -->
+        <div class="lg:col-span-1">
+            <div class="card">
+                <div class="relative">
+                    <!-- Cover Background -->
+                    <div class="h-24 bg-gradient-to-r from-laundry-primary to-freshfold-500 rounded-t-2xl"></div>
+                    
+                    <!-- Avatar -->
+                    <div class="absolute -bottom-12 left-1/2 -translate-x-1/2">
+                        <div class="w-24 h-24 bg-gradient-to-br from-laundry-primary to-freshfold-500 rounded-full flex items-center justify-center text-white text-3xl font-bold shadow-xl border-4 border-white">
+                            {{ user.name|slice(0, 1)|upper }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pt-16 pb-6 px-6 text-center">
+                    <h2 class="text-xl font-bold text-slate-800">{{ user.name }}</h2>
+                    <p class="text-sm text-slate-500 mt-1">{{ user.email }}</p>
+                    
+                    <!-- Role Badge -->
+                    <div class="mt-4">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold
+                            {% if 'ROLE_ADMIN' in user.roles %}
+                                bg-purple-100 text-purple-700
+                            {% elseif 'ROLE_STAFF' in user.roles %}
+                                bg-blue-100 text-blue-700
+                            {% else %}
+                                bg-freshfold-100 text-freshfold-700
+                            {% endif %}
+                        ">
+                            <span class="w-2 h-2 rounded-full 
+                                {% if 'ROLE_ADMIN' in user.roles %}bg-purple-500
+                                {% elseif 'ROLE_STAFF' in user.roles %}bg-blue-500
+                                {% else %}bg-freshfold-500{% endif %}
+                            "></span>
+                            {{ user.roleDisplay }}
+                        </span>
+                    </div>
+                    
+                    <!-- Status -->
+                    <div class="mt-3">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium
+                            {% if user.status == 'active' %}
+                                bg-freshfold-50 text-freshfold-700
+                            {% else %}
+                                bg-red-50 text-red-700
+                            {% endif %}
+                        ">
+                            <span class="w-1.5 h-1.5 rounded-full {% if user.status == 'active' %}bg-freshfold-500 animate-pulse{% else %}bg-red-500{% endif %}"></span>
+                            {{ user.status|capitalize }}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="border-t border-slate-100 px-6 py-4">
+                    <div class="flex items-center justify-center gap-6">
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-slate-800">{{ user.createdAt|date('Y') }}</p>
+                            <p class="text-xs text-slate-500">Joined</p>
+                        </div>
+                        <div class="w-px h-10 bg-slate-200"></div>
+                        <div class="text-center">
+                            <p class="text-2xl font-bold text-laundry-primary">
+                                {% if 'ROLE_ADMIN' in user.roles %}
+                                    <svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                    </svg>
+                                {% elseif 'ROLE_STAFF' in user.roles %}
+                                    <svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                    </svg>
+                                {% else %}
+                                    <svg class="w-8 h-8 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                    </svg>
+                                {% endif %}
+                            </p>
+                            <p class="text-xs text-slate-500">Role</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mt-6">
+                <div class="card-header border-b border-slate-100">
+                    <h3 class="text-sm font-semibold text-slate-700 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-laundry-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        Quick Actions
+                    </h3>
+                </div>
+                <div class="card-body space-y-2">
+                    <a href="{{ path('profile_change_password') }}" class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 transition-colors group">
+                        <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center group-hover:bg-amber-200 transition-colors">
+                            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-slate-700 group-hover:text-amber-600 transition-colors">Change Password</p>
+                            <p class="text-xs text-slate-400">Update your account password</p>
+                        </div>
+                        <svg class="w-5 h-5 text-slate-300 group-hover:text-amber-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </a>
+                    
+                    {% if is_granted('ROLE_CUSTOMER') %}
+                    <a href="{{ path('customer_info') }}" class="flex items-center gap-3 p-3 rounded-lg hover:bg-slate-50 transition-colors group">
+                        <div class="w-10 h-10 bg-laundry-primary/10 rounded-lg flex items-center justify-center group-hover:bg-laundry-primary/20 transition-colors">
+                            <svg class="w-5 h-5 text-laundry-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"></path>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-slate-700 group-hover:text-laundry-primary transition-colors">Customer Info</p>
+                            <p class="text-xs text-slate-400">Manage your contact details</p>
+                        </div>
+                        <svg class="w-5 h-5 text-slate-300 group-hover:text-laundry-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </a>
+                    {% endif %}
+                    
+                    <a href="{{ path('app_logout') }}" class="flex items-center gap-3 p-3 rounded-lg hover:bg-red-50 transition-colors group">
+                        <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center group-hover:bg-red-200 transition-colors">
+                            <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-medium text-slate-700 group-hover:text-red-600 transition-colors">Logout</p>
+                            <p class="text-xs text-slate-400">Sign out of your account</p>
+                        </div>
+                        <svg class="w-5 h-5 text-slate-300 group-hover:text-red-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Details -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Account Information Card -->
+            <div class="card">
+                <div class="card-header border-b border-slate-100">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-semibold text-slate-800 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-laundry-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Account Information
+                        </h3>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <!-- Full Name -->
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-medium text-slate-500 uppercase tracking-wide flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                </svg>
+                                Full Name
+                            </label>
+                            <p class="text-base font-medium text-slate-800">{{ user.name }}</p>
+                        </div>
+                        
+                        <!-- Email Address -->
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-medium text-slate-500 uppercase tracking-wide flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                                Email Address
+                            </label>
+                            <p class="text-base font-medium text-slate-800">{{ user.email }}</p>
+                        </div>
+                        
+                        <!-- Role -->
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-medium text-slate-500 uppercase tracking-wide flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                </svg>
+                                Account Role
+                            </label>
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-sm font-medium
+                                    {% if 'ROLE_ADMIN' in user.roles %}
+                                        bg-purple-100 text-purple-700
+                                    {% elseif 'ROLE_STAFF' in user.roles %}
+                                        bg-blue-100 text-blue-700
+                                    {% else %}
+                                        bg-freshfold-100 text-freshfold-700
+                                    {% endif %}
+                                ">
+                                    {% if 'ROLE_ADMIN' in user.roles %}
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                        </svg>
+                                    {% elseif 'ROLE_STAFF' in user.roles %}
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                        </svg>
+                                    {% else %}
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                        </svg>
+                                    {% endif %}
+                                    {{ user.roleDisplay }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Account Status -->
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-medium text-slate-500 uppercase tracking-wide flex items-center gap-1.5">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                Account Status
+                            </label>
+                            <div>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-sm font-medium
+                                    {% if user.status == 'active' %}
+                                        bg-freshfold-100 text-freshfold-700
+                                    {% else %}
+                                        bg-red-100 text-red-700
+                                    {% endif %}
+                                ">
+                                    <span class="w-2 h-2 rounded-full {% if user.status == 'active' %}bg-freshfold-500 animate-pulse{% else %}bg-red-500{% endif %}"></span>
+                                    {{ user.status|capitalize }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Account Timeline Card -->
+            <div class="card">
+                <div class="card-header border-b border-slate-100">
+                    <h3 class="text-lg font-semibold text-slate-800 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-laundry-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Account Timeline
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="relative">
+                        <!-- Timeline line -->
+                        <div class="absolute left-4 top-0 bottom-0 w-0.5 bg-slate-200"></div>
+                        
+                        <!-- Timeline items -->
+                        <div class="space-y-6">
+                            <!-- Account Created -->
+                            <div class="relative flex gap-4 pl-10">
+                                <div class="absolute left-0 w-8 h-8 bg-freshfold-100 rounded-full flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-freshfold-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                                    </svg>
+                                </div>
+                                <div class="flex-1 bg-slate-50 rounded-xl p-4">
+                                    <div class="flex items-start justify-between">
+                                        <div>
+                                            <p class="text-sm font-medium text-slate-700">Account Created</p>
+                                            <p class="text-xs text-slate-500 mt-0.5">Your FreshFold account was created</p>
+                                        </div>
+                                        <span class="text-xs text-slate-400">{{ user.createdAt|date('M d, Y') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Role Assigned -->
+                            <div class="relative flex gap-4 pl-10">
+                                <div class="absolute left-0 w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                    </svg>
+                                </div>
+                                <div class="flex-1 bg-slate-50 rounded-xl p-4">
+                                    <div class="flex items-start justify-between">
+                                        <div>
+                                            <p class="text-sm font-medium text-slate-700">Role Assigned</p>
+                                            <p class="text-xs text-slate-500 mt-0.5">Assigned as <span class="font-medium">{{ user.roleDisplay }}</span></p>
+                                        </div>
+                                        <span class="text-xs text-slate-400">{{ user.createdAt|date('M d, Y') }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Current Session -->
+                            <div class="relative flex gap-4 pl-10">
+                                <div class="absolute left-0 w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                                    </svg>
+                                </div>
+                                <div class="flex-1 bg-blue-50 rounded-xl p-4 border border-blue-100">
+                                    <div class="flex items-start justify-between">
+                                        <div>
+                                            <p class="text-sm font-medium text-blue-700">Current Session</p>
+                                            <p class="text-xs text-blue-600 mt-0.5">You are currently logged in</p>
+                                        </div>
+                                        <span class="inline-flex items-center gap-1 text-xs text-blue-600">
+                                            <span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></span>
+                                            Active
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Security Card -->
+            <div class="card">
+                <div class="card-header border-b border-slate-100">
+                    <h3 class="text-lg font-semibold text-slate-800 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-laundry-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                        </svg>
+                        Security Settings
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 bg-slate-50 rounded-xl">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
+                                <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="font-medium text-slate-700">Password</p>
+                                <p class="text-sm text-slate-500">Last changed: <span class="text-slate-600">Not available</span></p>
+                            </div>
+                        </div>
+                        <a href="{{ path('profile_change_password') }}" class="btn-primary">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
+                            </svg>
+                            Change Password
+                        </a>
+                    </div>
+                    
+                    <!-- Security Tips -->
+                    <div class="mt-4 p-4 bg-blue-50 rounded-xl border border-blue-100">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-blue-800">Security Tip</p>
+                                <p class="text-sm text-blue-700 mt-0.5">We recommend changing your password regularly and using a combination of letters, numbers, and special characters.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

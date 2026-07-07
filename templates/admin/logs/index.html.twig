@@ -1,0 +1,643 @@
+{# admin/logs/index.html.twig #}
+{% extends 'admin/base.html.twig' %}
+
+{% block title %}Activity Logs - FreshFold Admin{% endblock %}
+
+{% block breadcrumb %}Activity Logs{% endblock %}
+
+{% block body %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl md:text-3xl font-display font-bold text-slate-800 flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                Activity Logs
+            </h1>
+            <p class="text-slate-500 mt-1">Monitor all user activities and system events</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button type="button" onclick="exportLogs()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 font-medium rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all duration-200 shadow-sm">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                Export
+            </button>
+            <button type="button" onclick="refreshLogs()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-laundry-primary to-freshfold-500 text-white font-medium rounded-xl hover:shadow-lg hover:shadow-laundry-primary/25 transition-all duration-200">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Refresh
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <!-- Total Logs -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 uppercase tracking-wide">Total</p>
+                    <p class="text-xl font-bold text-slate-800">{{ logs|length }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Actions -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 uppercase tracking-wide">Logins</p>
+                    <p class="text-xl font-bold text-blue-600">{{ logs|filter(l => l.action == 'LOGIN')|length }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Actions -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-freshfold-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-freshfold-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 uppercase tracking-wide">Creates</p>
+                    <p class="text-xl font-bold text-freshfold-600">{{ logs|filter(l => l.action == 'CREATE')|length }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Actions -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 uppercase tracking-wide">Updates</p>
+                    <p class="text-xl font-bold text-amber-600">{{ logs|filter(l => l.action == 'UPDATE')|length }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Actions -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 uppercase tracking-wide">Deletes</p>
+                    <p class="text-xl font-bold text-red-600">{{ logs|filter(l => l.action == 'DELETE')|length }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logout Actions -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-500 uppercase tracking-wide">Logouts</p>
+                    <p class="text-xl font-bold text-slate-600">{{ logs|filter(l => l.action == 'LOGOUT')|length }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters & Table -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <!-- Filter Tabs -->
+        <div class="border-b border-slate-200">
+            <div class="flex items-center gap-1 px-4 overflow-x-auto no-scrollbar">
+                <button type="button" class="filter-tab active px-4 py-3 text-sm font-medium text-laundry-primary border-b-2 border-laundry-primary transition-colors whitespace-nowrap" data-filter="all">
+                    All Activities
+                </button>
+                <button type="button" class="filter-tab px-4 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition-colors whitespace-nowrap" data-filter="LOGIN">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-blue-500 rounded-full"></span>
+                        Login
+                    </span>
+                </button>
+                <button type="button" class="filter-tab px-4 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition-colors whitespace-nowrap" data-filter="CREATE">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-freshfold-500 rounded-full"></span>
+                        Create
+                    </span>
+                </button>
+                <button type="button" class="filter-tab px-4 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition-colors whitespace-nowrap" data-filter="UPDATE">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-amber-500 rounded-full"></span>
+                        Update
+                    </span>
+                </button>
+                <button type="button" class="filter-tab px-4 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition-colors whitespace-nowrap" data-filter="DELETE">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-red-500 rounded-full"></span>
+                        Delete
+                    </span>
+                </button>
+                <button type="button" class="filter-tab px-4 py-3 text-sm font-medium text-slate-500 hover:text-slate-700 border-b-2 border-transparent transition-colors whitespace-nowrap" data-filter="LOGOUT">
+                    <span class="flex items-center gap-2">
+                        <span class="w-2 h-2 bg-slate-400 rounded-full"></span>
+                        Logout
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Advanced Filters -->
+        <div class="p-4 bg-slate-50/50 border-b border-slate-200">
+            <div class="flex flex-col sm:flex-row gap-4">
+                <!-- Role Filter -->
+                <div class="flex-1 max-w-xs">
+                    <label class="block text-xs font-medium text-slate-500 mb-1.5">Filter by Role</label>
+                    <select id="roleFilter" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 focus:border-laundry-primary focus:ring-2 focus:ring-laundry-primary/20 focus:outline-none transition-all">
+                        <option value="">All Roles</option>
+                        <option value="ROLE_ADMIN">Admin</option>
+                        <option value="ROLE_STAFF">Staff</option>
+                        <option value="ROLE_CUSTOMER">Customer</option>
+                    </select>
+                </div>
+                <!-- Date Range -->
+                <div class="flex-1 max-w-xs">
+                    <label class="block text-xs font-medium text-slate-500 mb-1.5">Date Range</label>
+                    <select id="dateFilter" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm text-slate-700 focus:border-laundry-primary focus:ring-2 focus:ring-laundry-primary/20 focus:outline-none transition-all">
+                        <option value="">All Time</option>
+                        <option value="today">Today</option>
+                        <option value="week">This Week</option>
+                        <option value="month">This Month</option>
+                    </select>
+                </div>
+                <!-- Clear Filters -->
+                <div class="flex items-end">
+                    <button type="button" onclick="clearFilters()" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                        Clear Filters
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto">
+            <table id="logsTable" class="w-full">
+                <thead>
+                    <tr class="bg-slate-50/50">
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Log ID</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">User</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Role</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Action</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Details</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for log in logs %}
+                    <tr class="hover:bg-slate-50/50 transition-colors group" data-action="{{ log.action }}" data-role="{{ log.role }}">
+                        <!-- Log ID -->
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 bg-gradient-to-br from-slate-100 to-slate-200 rounded-lg flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                    </svg>
+                                </div>
+                                <span class="text-sm font-mono font-medium text-slate-700">#{{ log.id }}</span>
+                            </div>
+                        </td>
+
+                        <!-- User -->
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-full flex items-center justify-center text-white font-semibold text-sm shadow-md
+                                    {% if log.role == 'ROLE_ADMIN' %}
+                                        bg-gradient-to-br from-purple-500 to-indigo-600
+                                    {% elseif log.role == 'ROLE_STAFF' %}
+                                        bg-gradient-to-br from-blue-500 to-cyan-500
+                                    {% else %}
+                                        bg-gradient-to-br from-freshfold-500 to-emerald-500
+                                    {% endif %}
+                                ">
+                                    {{ log.username|slice(0, 1)|upper }}
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-slate-700">{{ log.username }}</p>
+                                    <p class="text-xs text-slate-400">ID: {{ log.userId }}</p>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Role -->
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold
+                                {% if log.role == 'ROLE_ADMIN' %}
+                                    bg-purple-100 text-purple-700
+                                {% elseif log.role == 'ROLE_STAFF' %}
+                                    bg-blue-100 text-blue-700
+                                {% else %}
+                                    bg-freshfold-100 text-freshfold-700
+                                {% endif %}
+                            ">
+                                <span class="w-1.5 h-1.5 rounded-full
+                                    {% if log.role == 'ROLE_ADMIN' %}bg-purple-500
+                                    {% elseif log.role == 'ROLE_STAFF' %}bg-blue-500
+                                    {% else %}bg-freshfold-500{% endif %}
+                                "></span>
+                                {% if log.role == 'ROLE_ADMIN' %}Admin
+                                {% elseif log.role == 'ROLE_STAFF' %}Staff
+                                {% else %}Customer{% endif %}
+                            </span>
+                        </td>
+
+                        <!-- Action -->
+                        <td class="px-6 py-4">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold
+                                {% if log.action == 'CREATE' %}
+                                    bg-freshfold-100 text-freshfold-700
+                                {% elseif log.action == 'UPDATE' %}
+                                    bg-amber-100 text-amber-700
+                                {% elseif log.action == 'DELETE' %}
+                                    bg-red-100 text-red-700
+                                {% elseif log.action == 'LOGIN' %}
+                                    bg-blue-100 text-blue-700
+                                {% elseif log.action == 'LOGOUT' %}
+                                    bg-slate-100 text-slate-700
+                                {% else %}
+                                    bg-purple-100 text-purple-700
+                                {% endif %}
+                            ">
+                                {% if log.action == 'CREATE' %}
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                    </svg>
+                                {% elseif log.action == 'UPDATE' %}
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                {% elseif log.action == 'DELETE' %}
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                {% elseif log.action == 'LOGIN' %}
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                                    </svg>
+                                {% elseif log.action == 'LOGOUT' %}
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                                    </svg>
+                                {% else %}
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                {% endif %}
+                                {{ log.action }}
+                            </span>
+                        </td>
+
+                        <!-- Details -->
+                        <td class="px-6 py-4">
+                            {% if log.targetData %}
+                                <div class="max-w-xs">
+                                    <p class="text-sm text-slate-600 truncate" title="{{ log.targetData }}">
+                                        {{ log.targetData }}
+                                    </p>
+                                </div>
+                            {% else %}
+                                <span class="text-sm text-slate-400 italic">No details</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Timestamp -->
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <div class="w-8 h-8 bg-slate-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-slate-700">{{ log.createdAt|date('M d, Y') }}</p>
+                                    <p class="text-xs text-slate-400">{{ log.createdAt|date('h:i:s A') }}</p>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="px-6 py-12 text-center">
+                            <div class="flex flex-col items-center justify-center">
+                                <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4">
+                                    <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </div>
+                                <p class="text-slate-500 font-medium">No activity logs found</p>
+                                <p class="text-sm text-slate-400 mt-1">Activity will appear here as users interact with the system</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Activity Timeline (Recent) -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-semibold text-slate-800 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-laundry-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Recent Activity Timeline
+                </h3>
+                <span class="text-sm text-slate-500">Last 10 activities</span>
+            </div>
+        </div>
+        <div class="p-6">
+            <div class="relative">
+                <!-- Timeline line -->
+                <div class="absolute left-4 top-0 bottom-0 w-0.5 bg-slate-200"></div>
+                
+                <!-- Timeline items -->
+                <div class="space-y-6">
+                    {% for log in logs|slice(0, 10) %}
+                    <div class="relative flex gap-4 pl-10">
+                        <!-- Timeline dot -->
+                        <div class="absolute left-0 w-8 h-8 rounded-full flex items-center justify-center
+                            {% if log.action == 'CREATE' %}bg-freshfold-100
+                            {% elseif log.action == 'UPDATE' %}bg-amber-100
+                            {% elseif log.action == 'DELETE' %}bg-red-100
+                            {% elseif log.action == 'LOGIN' %}bg-blue-100
+                            {% elseif log.action == 'LOGOUT' %}bg-slate-100
+                            {% else %}bg-purple-100{% endif %}
+                        ">
+                            {% if log.action == 'CREATE' %}
+                                <svg class="w-4 h-4 text-freshfold-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                                </svg>
+                            {% elseif log.action == 'UPDATE' %}
+                                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                </svg>
+                            {% elseif log.action == 'DELETE' %}
+                                <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                </svg>
+                            {% elseif log.action == 'LOGIN' %}
+                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+                                </svg>
+                            {% elseif log.action == 'LOGOUT' %}
+                                <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                                </svg>
+                            {% else %}
+                                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Content -->
+                        <div class="flex-1 bg-slate-50 rounded-xl p-4">
+                            <div class="flex items-start justify-between gap-4">
+                                <div>
+                                    <p class="text-sm text-slate-700">
+                                        <span class="font-semibold">{{ log.username }}</span>
+                                        <span class="text-slate-500">
+                                            {% if log.action == 'CREATE' %}created
+                                            {% elseif log.action == 'UPDATE' %}updated
+                                            {% elseif log.action == 'DELETE' %}deleted
+                                            {% elseif log.action == 'LOGIN' %}logged in
+                                            {% elseif log.action == 'LOGOUT' %}logged out
+                                            {% else %}performed {{ log.action|lower }}{% endif %}
+                                        </span>
+                                        {% if log.targetData %}
+                                            <span class="font-medium text-slate-700">{{ log.targetData }}</span>
+                                        {% endif %}
+                                    </p>
+                                    <p class="text-xs text-slate-400 mt-1">{{ log.createdAt|date('M d, Y \\a\\t h:i A') }}</p>
+                                </div>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium
+                                    {% if log.role == 'ROLE_ADMIN' %}bg-purple-100 text-purple-700
+                                    {% elseif log.role == 'ROLE_STAFF' %}bg-blue-100 text-blue-700
+                                    {% else %}bg-freshfold-100 text-freshfold-700{% endif %}
+                                ">
+                                    {% if log.role == 'ROLE_ADMIN' %}Admin
+                                    {% elseif log.role == 'ROLE_STAFF' %}Staff
+                                    {% else %}Customer{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-8">
+                        <p class="text-slate-500">No recent activity to display</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block stylesheets %}
+<style>
+    /* Hide scrollbar for filter tabs */
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    /* DataTables Custom Overrides */
+    .dataTables_wrapper .dataTables_filter input {
+        width: 100%;
+        padding: 0.5rem 1rem;
+        background-color: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        color: #334155;
+        transition: all 0.2s;
+    }
+    
+    .dataTables_wrapper .dataTables_filter input:focus {
+        background-color: white;
+        border-color: #0ea5e9;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+    }
+    
+    .dataTables_wrapper .dataTables_length select {
+        padding: 0.5rem 2.5rem 0.5rem 0.75rem;
+        background-color: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        color: #334155;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 36px;
+        padding: 0 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        border-radius: 0.5rem;
+        border: 1px solid #e2e8f0;
+        background: white;
+        color: #475569;
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.disabled):not(.current) {
+        border-color: #0ea5e9;
+        color: #0ea5e9;
+        background: rgba(14, 165, 233, 0.05);
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+        background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+        color: white;
+        border-color: transparent;
+        box-shadow: 0 4px 6px -1px rgba(139, 92, 246, 0.3);
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* Filter tab active state */
+    .filter-tab.active {
+        color: #0ea5e9;
+        border-color: #0ea5e9;
+    }
+</style>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+    let dataTable;
+
+    $(document).ready(function() {
+        // Initialize DataTable
+        dataTable = $('#logsTable').DataTable({
+            pageLength: 25,
+            lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, "All"]],
+            order: [[0, 'desc']],
+            columnDefs: [
+                { className: "align-middle", targets: "_all" }
+            ],
+            language: {
+                search: "",
+                searchPlaceholder: "Search logs...",
+                lengthMenu: "Show _MENU_",
+                info: "Showing _START_ to _END_ of _TOTAL_ logs",
+                infoEmpty: "No logs available",
+                infoFiltered: "(filtered from _MAX_ total)",
+                paginate: {
+                    first: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path></svg>',
+                    last: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>',
+                    next: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>',
+                    previous: '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>'
+                },
+                emptyTable: "No activity logs found"
+            },
+            dom: '<"flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4"<"flex items-center gap-2"l><"flex-1 max-w-xs"f>>rt<"flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 border-t border-slate-100"<"text-sm text-slate-500"i><"flex items-center gap-1"p>>'
+        });
+
+        // Action filter tabs
+        $('.filter-tab').on('click', function() {
+            const filter = $(this).data('filter');
+            
+            // Update active state
+            $('.filter-tab').removeClass('active text-laundry-primary border-laundry-primary')
+                           .addClass('text-slate-500 border-transparent');
+            $(this).addClass('active text-laundry-primary border-laundry-primary')
+                   .removeClass('text-slate-500 border-transparent');
+            
+            // Apply filter
+            if (filter === 'all') {
+                dataTable.column(3).search('').draw();
+            } else {
+                dataTable.column(3).search(filter).draw();
+            }
+        });
+
+        // Role filter
+        $('#roleFilter').on('change', function() {
+            const role = $(this).val();
+            dataTable.column(2).search(role).draw();
+        });
+    });
+
+    function clearFilters() {
+        // Reset all filters
+        dataTable.search('').columns().search('').draw();
+        
+        // Reset filter tabs
+        $('.filter-tab').removeClass('active text-laundry-primary border-laundry-primary')
+                       .addClass('text-slate-500 border-transparent');
+        $('.filter-tab[data-filter="all"]').addClass('active text-laundry-primary border-laundry-primary')
+                                           .removeClass('text-slate-500 border-transparent');
+        
+        // Reset dropdowns
+        $('#roleFilter').val('');
+        $('#dateFilter').val('');
+    }
+
+    function refreshLogs() {
+        location.reload();
+    }
+
+    function exportLogs() {
+        // Implement export functionality
+        alert('Export functionality - implement CSV/Excel export here');
+    }
+</script>
+{% endblock %}
